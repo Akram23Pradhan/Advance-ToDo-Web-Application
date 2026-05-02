@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Advanced To-Do</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="header__brand">
+          <span class="logo" aria-hidden="true">✓</span>
+          <div>
+            <h1>Advanced To-Do</h1>
+            <p class="header__tagline">Priorities, categories, and due dates — backed by MySQL</p>
+          </div>
+        </div>
+        <div class="header__actions">
+          <button type="button" class="btn btn--ghost" id="btnTheme" aria-label="Toggle theme">
+            <span class="theme-icon" data-theme-icon></span>
+          </button>
+        </div>
+      </header>
+
+      <section class="stats" id="statsBar" aria-live="polite">
+        <div class="stat">
+          <span class="stat__value" id="statTotal">0</span>
+          <span class="stat__label">Total</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="statPending">0</span>
+          <span class="stat__label">Pending</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="statProgress">0</span>
+          <span class="stat__label">In progress</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value" id="statDone">0</span>
+          <span class="stat__label">Done</span>
+        </div>
+        <div class="stat stat--accent">
+          <span class="stat__value" id="statHigh">0</span>
+          <span class="stat__label">High priority open</span>
+        </div>
+      </section>
+
+      <div class="layout">
+        <aside class="panel panel--form">
+          <h2 class="panel__title">New task</h2>
+          <form id="taskForm" class="form">
+            <label class="field">
+              <span class="field__label">Title <abbr title="required">*</abbr></span>
+              <input type="text" name="title" required maxlength="255" placeholder="What needs doing?" />
+            </label>
+            <label class="field">
+              <span class="field__label">Description</span>
+              <textarea name="description" rows="3" placeholder="Optional details"></textarea>
+            </label>
+            <div class="form__row">
+              <label class="field">
+                <span class="field__label">Status</span>
+                <select name="status">
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field__label">Priority</span>
+                <select name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+            </div>
+            <div class="form__row">
+              <label class="field">
+                <span class="field__label">Category</span>
+                <input type="text" name="category" list="categoryList" maxlength="64" placeholder="e.g. work, home" value="general" />
+                <datalist id="categoryList"></datalist>
+              </label>
+              <label class="field">
+                <span class="field__label">Due date</span>
+                <input type="date" name="dueDate" />
+              </label>
+            </div>
+            <button type="submit" class="btn btn--primary">Add task</button>
+          </form>
+
+          <div class="divider"></div>
+
+          <h2 class="panel__title">Filters & sort</h2>
+          <div class="filters">
+            <label class="field field--compact">
+              <span class="field__label">Search</span>
+              <input type="search" id="filterQ" placeholder="Title or description…" autocomplete="off" />
+            </label>
+            <div class="form__row">
+              <label class="field field--compact">
+                <span class="field__label">Status</span>
+                <select id="filterStatus">
+                  <option value="">All</option>
+                  <option value="pending">Pending</option>
+                  <option value="in_progress">In progress</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </label>
+              <label class="field field--compact">
+                <span class="field__label">Priority</span>
+                <select id="filterPriority">
+                  <option value="">All</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </label>
+            </div>
+            <label class="field field--compact">
+              <span class="field__label">Category</span>
+              <select id="filterCategory">
+                <option value="">All categories</option>
+              </select>
+            </label>
+            <div class="form__row">
+              <label class="field field--compact">
+                <span class="field__label">Sort by</span>
+                <select id="sortField">
+                  <option value="created_at">Created</option>
+                  <option value="updated_at">Updated</option>
+                  <option value="due_date">Due date</option>
+                  <option value="priority">Priority</option>
+                  <option value="title">Title</option>
+                </select>
+              </label>
+              <label class="field field--compact">
+                <span class="field__label">Order</span>
+                <select id="sortOrder">
+                  <option value="desc">Newest / Z–A</option>
+                  <option value="asc">Oldest / A–Z</option>
+                </select>
+              </label>
+            </div>
+            <button type="button" class="btn btn--secondary" id="btnClearCompleted">Clear completed</button>
+          </div>
+        </aside>
+
+        <main class="panel panel--list">
+          <div class="list__toolbar">
+            <h2 class="panel__title">Tasks</h2>
+            <p class="list__hint" id="listHint">Loading…</p>
+          </div>
+          <div class="task-list" id="taskList"></div>
+        </main>
+      </div>
+
+      <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+    </div>
+
+    <dialog class="modal" id="editModal" aria-labelledby="editTitle">
+      <form method="dialog" class="modal__inner" id="editForm">
+        <h2 id="editTitle" class="modal__heading">Edit task</h2>
+        <input type="hidden" name="taskId" />
+        <label class="field">
+          <span class="field__label">Title</span>
+          <input type="text" name="title" required maxlength="255" />
+        </label>
+        <label class="field">
+          <span class="field__label">Description</span>
+          <textarea name="description" rows="3"></textarea>
+        </label>
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Status</span>
+            <select name="status">
+              <option value="pending">Pending</option>
+              <option value="in_progress">In progress</option>
+              <option value="completed">Completed</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field__label">Priority</span>
+            <select name="priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </label>
+        </div>
+        <div class="form__row">
+          <label class="field">
+            <span class="field__label">Category</span>
+            <input type="text" name="category" maxlength="64" />
+          </label>
+          <label class="field">
+            <span class="field__label">Due date</span>
+            <input type="date" name="dueDate" />
+          </label>
+        </div>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" id="editCancel">Cancel</button>
+          <button type="submit" class="btn btn--primary">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="app.js"></script>
+  </body>
+</html>
